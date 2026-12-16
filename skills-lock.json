@@ -6,6 +6,13 @@
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"
+    },
+    "scenario-unity-vfx": {
+      "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+      "computedHash": "bb186e7426765086eb1b3452ed0336a75732d8be65f46e68cd40207f64dbf41f",
+      "skillPath": "skills/game-engines/unity/scenario-unity-vfx/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
     }
   },
   "version": 2

@@ -7,6 +7,13 @@
       "source": "vercel-labs/skills",
       "sourceType": "github"
     },
+    "scenario-unity-expert": {
+      "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+      "computedHash": "ffd8a8ecbc17082f5de9d014be26d725423bf2a0381fac5ea4cb0567a576f76c",
+      "skillPath": "skills/game-engines/unity/scenario-unity-expert/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
     "scenario-unity-vfx": {
       "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
       "computedHash": "bb186e7426765086eb1b3452ed0336a75732d8be65f46e68cd40207f64dbf41f",

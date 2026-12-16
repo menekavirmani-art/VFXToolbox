@@ -18,6 +18,11 @@
       "displayName": "Vertex Animation Textures (VATs)",
       "description": "Additional Assets for sampling VertexAnimationTextures. Use the VAT ROP houdini exporter in the package's DCC-Tools~ directory to generate textures from houdini. These samples use ShaderGraph, Visual Effect Graph and High Definition Render Pipeline to render.",
       "path": "Samples~/VertexAnimationTextures"
+    },
+    {
+      "displayName": "Explosion (URP)",
+      "description": "A four-layer explosion (flash, fire billow, sparks, smoke) in two versions. Particle System, mobile budget: Tools > VFX Toolbox > Samples > Build Explosion Prefab builds it. VFX Graph, PC budget: Tools > VFX Toolbox > Samples > Set Up VFX Graph Explosion sets it up, then the sample's README walks through wiring the graph. Requires the Universal Render Pipeline; the VFX Graph version also needs the Visual Effect Graph package.",
+      "path": "Samples~/Explosion"
     }
   ]
 }

@@ -21,7 +21,7 @@
     },
     {
       "displayName": "Explosion (URP)",
-      "description": "A mobile-budgeted explosion built with the Particle System: flash, fire billow, sparks and smoke. Run Tools > VFX Toolbox > Samples > Build Explosion Prefab after importing to generate its textures, materials and prefab. Requires the Universal Render Pipeline.",
+      "description": "A four-layer explosion (flash, fire billow, sparks, smoke) in two versions. Particle System, mobile budget: Tools > VFX Toolbox > Samples > Build Explosion Prefab builds it. VFX Graph, PC budget: Tools > VFX Toolbox > Samples > Set Up VFX Graph Explosion sets it up, then the sample's README walks through wiring the graph. Requires the Universal Render Pipeline; the VFX Graph version also needs the Visual Effect Graph package.",
       "path": "Samples~/Explosion"
     }
   ]

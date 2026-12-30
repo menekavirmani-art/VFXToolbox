@@ -1,8 +1,9 @@
 # Explosion (URP)
 
-The same four-layer explosion in three versions:
+The same four-layer explosion in four versions:
 
 - **Particle System version:** budgeted for mobile and built entirely by a menu item. Runs on every phone.
+- **Web version:** the Particle System version prepared for Unity's Web (WebGL) player, with shader warm-up and a pool.
 - **VFX Graph version (PC and console):** a menu item sets it up, and you wire the graph by hand with the guide below, because VFX Graph has no public API for building graphs from code.
 - **VFX Graph version (mobile):** the same graph cut down to the Particle System version's budget, for high-end phones that run VFX Graph.
 
@@ -202,3 +203,46 @@ else
 ```
 
 `supportsComputeShaders` is the minimum check. Some Android devices report compute but run VFX Graph poorly, so test on your lowest target device. If it struggles, ship the Particle System version on that tier.
+
+## Web version (Unity Web / WebGL)
+
+The browser gets the Particle System version. Its budget (at most 47 particles, 4 draw calls, Max Particle Size 0.35) already suits WebGL, which runs on desktop and phone browsers alike. VFX Graph is out: it needs compute shaders, which WebGL doesn't have, and Unity's WebGPU backend is still experimental.
+
+A browser adds two hitches the other platforms hide, and this version handles both:
+
+- **Shaders compile on first use.** WebGL compiles a shader the first time something draws with it, so the first explosion freezes a frame. The pool warms up the explosion's shader variants at load.
+- **One main thread.** Instantiate and Destroy run on the browser's main thread and feed its garbage collector. The pool creates all instances at load and replays them.
+
+### 1. Set it up
+
+Run **Tools > VFX Toolbox > Samples > Prepare Explosion for Web**. It:
+
+- builds `FX_Explosion.prefab` (the same as **Build Explosion Prefab**)
+- saves `SVC_Explosion_Web.shadervariants`, the shader variants of the explosion's four materials
+- saves `FX_ExplosionPool_Web.prefab`, an `ExplosionWebPool` holding both
+
+Switch the build target to Web in Build Settings if it isn't already.
+
+### 2. Use it
+
+Drop `FX_ExplosionPool_Web.prefab` into your first scene, at the origin with scale 1. Its size (8 by default) is how many explosions can play at once; when all are busy, the oldest restarts.
+
+```csharp
+ExplosionWebPool.Instance.Play(hit.point, hit.normal, damageRadius);
+```
+
+`Play` places and scales the explosion like `ExplosionFX.Spawn`, and each replay gets a new random seed. Pooled instances go back to the pool when they finish (their stop action is set to Disable) instead of being destroyed.
+
+### 3. Build settings for the browser
+
+These are project settings, so the menu item doesn't change them:
+
+- **Texture compression:** Build Settings > Web > Texture Compression. DXT suits desktop browsers. Phone browsers don't support DXT and decompress it in memory; if phones matter, build a second time with ASTC (Unity 2021.2 or newer) and serve each build to its platform.
+- **Bloom:** leave it off, at least for phone browsers. The Flash layer fakes the glow, as on mobile.
+- **Canvas resolution:** on high-DPI screens the browser canvas can render at 2 to 3 times the CSS size, which multiplies the cost of every transparent pixel. If the explosion is expensive close up, cap the device pixel ratio (`config.devicePixelRatio` in the Web template's loader, or `matchWebGLToCanvasSize` in your template) rather than cutting particles.
+
+### Limits of the warm-up
+
+The shader variant collection is built from each material's keywords. It doesn't know the global keywords your scene turns on, such as fog, so a variant can still compile on first use. If you still see a hitch on the first explosion, record the real variants: in the Editor, clear the tracked list in Project Settings > Graphics > Shader Loading, play the explosion once, then click **Save to asset** and assign that file to the pool's Shader Variants field.
+
+Like the rest of the sample, the warm-up and the pool haven't been tested in a browser yet.

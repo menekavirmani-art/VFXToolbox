@@ -1,0 +1,29 @@
+{
+    "name": "VFXToolbox.Samples.Explosion.Editor",
+    "rootNamespace": "VFXToolbox.Samples.Explosion.Editor",
+    "references": [
+        "VFXToolbox.Samples.Explosion",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "VFXTOOLBOX_EXPLOSION_URP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "12.0.0",
+            "define": "VFXTOOLBOX_EXPLOSION_URP"
+        }
+    ],
+    "noEngineReferences": false
+}

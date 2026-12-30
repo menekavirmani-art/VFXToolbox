@@ -1,11 +1,12 @@
 # Explosion (URP)
 
-The same four-layer explosion in two versions:
+The same four-layer explosion in three versions:
 
-- **Particle System version:** budgeted for mobile and built entirely by a menu item.
-- **VFX Graph version:** budgeted for PC and consoles. A menu item sets it up, and you wire the graph by hand with the guide below, because VFX Graph has no public API for building graphs from code.
+- **Particle System version:** budgeted for mobile and built entirely by a menu item. Runs on every phone.
+- **VFX Graph version (PC and console):** a menu item sets it up, and you wire the graph by hand with the guide below, because VFX Graph has no public API for building graphs from code.
+- **VFX Graph version (mobile):** the same graph cut down to the Particle System version's budget, for high-end phones that run VFX Graph.
 
-Requires the Universal Render Pipeline (URP 12 or newer, set as the active pipeline). The VFX Graph version also needs the Visual Effect Graph package and a platform with compute shaders, which rules out most phones and WebGL. Built from the explosion recipe in the `scenario-unity-vfx` agent skill (scenario-labs/skills, MIT). Neither version has been compiled or previewed in Unity yet.
+Requires the Universal Render Pipeline (URP 12 or newer, set as the active pipeline). The VFX Graph versions also need the Visual Effect Graph package and a platform with compute shaders. On phones that means Metal on iOS and Vulkan on recent high-end Android devices only; WebGL is out. Built from the explosion recipe in the `scenario-unity-vfx` agent skill (scenario-labs/skills, MIT). Neither version has been compiled or previewed in Unity yet.
 
 Both versions share the same design. Four layers each have one job:
 
@@ -148,3 +149,56 @@ ExplosionVFX.Spawn(explosionGraphPrefab, hit.point, hit.normal, damageRadius);
 ```
 
 It works like the Particle System version. The instance plays from the Visual Effect's initial event (OnPlay) and is destroyed after 1.6 s. For pooled instances, call `Replay()`, which reinitializes the effect and plays it again.
+
+## VFX Graph version (mobile)
+
+Use this only if your minimum devices run VFX Graph (see the requirements at the top). For every other phone, ship the Particle System version: it looks the same and has the same budget.
+
+### 1. Set it up
+
+Run **Tools > VFX Toolbox > Samples > Set Up VFX Graph Explosion (Mobile)**. It works like the PC menu item, with its own files, so both can live in one project:
+
+- `VFX_Explosion_Mobile.vfx`, copied from the Simple Burst template (kept if it already exists)
+- `FX_Explosion_VFXGraph_Mobile.prefab`, with the same `ExplosionVFX` glue
+
+### 2. Wire it like the PC graph, with these changes
+
+Follow the PC guide's step 2 and step 3 exactly, then apply this table. Everything it doesn't mention stays as in the PC tables.
+
+| Layer | Setting or block | PC value | Mobile value |
+| --- | --- | --- | --- |
+| All | Initialize: Bounds Size | 6, 6, 6 | 4, 4, 4 (sparks fly less far, see below) |
+| Fireball | Spawn: Burst count | 10 to 12 | 7 to 9 |
+| Fireball | Capacity | 16 | 10 |
+| Fireball | Color over Life: HDR intensity | about 2 | 1 (no HDR: don't count on Bloom) |
+| Sparks | Spawn: Burst count | 40 to 60 | 12 to 18 |
+| Sparks | Capacity | 64 | 20 |
+| Sparks | Direction & Speed | 4 to 10 | 3 to 7 |
+| Sparks | Color: HDR intensity | about 3 | 1 |
+| Smoke | Spawn: Burst count | 7 to 9 | 3 |
+| Smoke | Capacity | 16 | 4 |
+| Smoke | Size | 0.9 to 1.3 | 0.8 to 1.1 |
+| Flash | Color: HDR intensity | about 4 | 1, and set Alpha over Life to start at 0.9: the flash is the fake bloom |
+| Additive outputs (Fireball, Sparks, Flash) | Output: Sort | Auto | Off (additive layers don't need sorting; each sort costs a GPU pass) |
+| Fireball and Smoke | Output: **Camera Fade** block | none | Fade Mode Alpha, Faded Distance 0.5, Visible Distance 1.5 |
+
+Why these:
+
+- **Same particle counts as the Particle System version:** at most 9 + 18 + 3 + 1 = 31 particles per explosion (35 capacity slots) and 4 outputs.
+- **No HDR:** low-end tiers often run without post-processing, so the glow comes from the additive layers, mostly the Flash, as in the Particle System version. If your mobile tier does run Bloom, raise the intensities a little and check on device.
+- **Camera Fade instead of Max Particle Size:** VFX Graph has no Max Particle Size. Fading the two big layers near the camera keeps a close explosion from filling the screen, which costs more on phones than particle counts do.
+- **Capacity near the alive count:** memory is capacity times stored attributes, so the spare slots are kept small.
+
+The values are starting points derived from the Particle System version, not measured on a device.
+
+### 3. Use it, with a fallback
+
+```csharp
+// VFX Graph needs compute; fall back to the Particle System prefab on phones without it
+if (SystemInfo.supportsComputeShaders)
+    ExplosionVFX.Spawn(explosionGraphMobilePrefab, hit.point, hit.normal, damageRadius);
+else
+    ExplosionFX.Spawn(explosionPrefab, hit.point, hit.normal, damageRadius);
+```
+
+`supportsComputeShaders` is the minimum check. Some Android devices report compute but run VFX Graph poorly, so test on your lowest target device. If it struggles, ship the Particle System version on that tier.

@@ -21,7 +21,7 @@
     },
     {
       "displayName": "Explosion (URP)",
-      "description": "A four-layer explosion (flash, fire billow, sparks, smoke) in two versions. Particle System, mobile budget: Tools > VFX Toolbox > Samples > Build Explosion Prefab builds it. VFX Graph, PC budget: Tools > VFX Toolbox > Samples > Set Up VFX Graph Explosion sets it up, then the sample's README walks through wiring the graph. Requires the Universal Render Pipeline; the VFX Graph version also needs the Visual Effect Graph package.",
+      "description": "A four-layer explosion (flash, fire billow, sparks, smoke) in three versions. Particle System, mobile budget: Tools > VFX Toolbox > Samples > Build Explosion Prefab builds it. VFX Graph, PC or mobile budget: Tools > VFX Toolbox > Samples > Set Up VFX Graph Explosion (or its Mobile item) sets it up, then the sample's README walks through wiring the graph. Requires the Universal Render Pipeline; the VFX Graph versions also need the Visual Effect Graph package and compute shaders.",
       "path": "Samples~/Explosion"
     }
   ]

@@ -1,6 +1,8 @@
 // Sets up the VFX Graph explosion with public APIs only: generated textures, a copy of the stock
 // "Simple Burst" graph template, and a prefab with a Visual Effect component. VFX Graph has no public API
 // for adding blocks, so the four layers are wired by hand in the graph editor: see this sample's README.
+// Two variants share this code: PC/console and mobile. Each gets its own graph and prefab, so they can be
+// wired with different budgets side by side.
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -17,10 +19,21 @@ namespace VFXToolbox.Samples.Explosion.Editor
         [MenuItem("Tools/VFX Toolbox/Samples/Set Up VFX Graph Explosion")]
         public static void SetUp()
         {
+            SetUp("VFX_Explosion", "FX_Explosion_VFXGraph", "VFX Graph version (PC and console)");
+        }
+
+        [MenuItem("Tools/VFX Toolbox/Samples/Set Up VFX Graph Explosion (Mobile)")]
+        public static void SetUpMobile()
+        {
+            SetUp("VFX_Explosion_Mobile", "FX_Explosion_VFXGraph_Mobile", "VFX Graph version (mobile)");
+        }
+
+        static void SetUp(string graphName, string prefabName, string readmeSection)
+        {
             string folder = ExplosionTextures.OutputFolder();
             ExplosionTextures.MakeSet(folder);   // shared with the Particle System version
 
-            string graphPath = folder + "/VFX_Explosion.vfx";
+            string graphPath = folder + "/" + graphName + ".vfx";
             if (AssetDatabase.LoadAssetAtPath<VisualEffectAsset>(graphPath) == null)
             {
                 string template = FindTemplate();
@@ -44,8 +57,8 @@ namespace VFXToolbox.Samples.Explosion.Editor
             }
 
             var graph = AssetDatabase.LoadAssetAtPath<VisualEffectAsset>(graphPath);
-            string prefabPath = folder + "/FX_Explosion_VFXGraph.prefab";
-            var go = new GameObject("FX_Explosion_VFXGraph");
+            string prefabPath = folder + "/" + prefabName + ".prefab";
+            var go = new GameObject(prefabName);
             var vfx = go.AddComponent<VisualEffect>();
             vfx.visualEffectAsset = graph;
             vfx.initialEventName = "OnPlay";   // plays when the instance is enabled
@@ -55,7 +68,7 @@ namespace VFXToolbox.Samples.Explosion.Editor
             AssetDatabase.SaveAssets();
 
             EditorGUIUtility.PingObject(prefab);
-            Debug.Log("[Explosion sample] Saved " + prefabPath + ". Next: wire the four layers in " + graphPath + " (README, section VFX Graph version).");
+            Debug.Log("[Explosion sample] Saved " + prefabPath + ". Next: wire the four layers in " + graphPath + " (README, section " + readmeSection + ").");
             AssetDatabase.OpenAsset(graph);   // opens the graph editor
         }
 
